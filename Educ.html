@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUC 322 Posts | Panitikan Portfolio</title>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    
+    <!-- PDF.js for reliable PDF preview -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&family=Open+Sans:wght@300;400;600&family=Montserrat:wght@400;500;600;700&family=Lato:wght@300;400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap">
+    
+    <style>
+        /* ============================================
+           GLOBAL STYLES & RESET
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #7e57c2;
+            --primary-dark: #5e35b1;
+            --primary-light: #b388ff;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #7f8c8d;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.12);
+            --gradient-purple: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            --error-color: #f44336;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --info-color: #2196f3;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        /* ============================================
+           HEADER STYLES
+        ============================================ */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--gradient-purple);
+            border-radius: 2px;
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--light-text);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           MAIN LAYOUT
+        ============================================ */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           ADD POST FORM STYLES (FOR ANNA ONLY)
+        ============================================ */
+        .add-post-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(224, 224, 224, 0.5);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .post-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-text);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            padding: 14px 18px;
+            border: 2px solid rgba(224, 224, 224, 0.7);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--dark-text);
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(126, 87, 194, 0.15);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ============================================
+           FILE UPLOAD STYLES
+        ============================================ */
+        .file-upload-container {
+            border: 2px dashed rgba(126, 87, 194, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(126, 87, 194, 0.02);
+        }
+
+        .file-upload-container:hover {
+            border-color: var(--primary-color);
+            background: rgba(126, 87, 194, 0.05);
+        }
+
+        .file-upload-container i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .file-upload-container p {
+            color: var(--light-text);
+            margin-bottom: 5px;
+        }
+
+        .file-upload-container small {
+            color: var(--light-text);
+            font-size: 0.8rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-preview {
+            margin-top: 15px;
+            display: none;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-preview.show {
+            display: block;
+        }
+
+        .preview-image {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-pdf {
+            padding: 20px;
+            background: rgba(126, 87, 194, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .preview-pdf i {
+            font-size: 2rem;
+            color: var(--error-color);
+        }
+
+        .preview-pdf-info {
+            flex: 1;
+        }
+
+        .preview-pdf-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .preview-pdf-size {
+            font-size: 0.8rem;
+            color: var(--light-text);
+        }
+
+        .remove-file {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-file:hover {
+            background: rgba(244, 67, 54, 0.8);
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           COMPRESSION INDICATOR
+        ============================================ */
+        .compression-indicator {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(33, 150, 243, 0.1);
+            border-left: 4px solid var(--info-color);
+            border-radius: 5px;
+            display: none;
+        }
+
+        .compression-indicator.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .compression-indicator i {
+            color: var(--info-color);
+            font-size: 1.2rem;
+        }
+
+        .compression-indicator span {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .size-comparison {
+            font-size: 0.85rem;
+            color: var(--light-text);
+            margin-top: 5px;
+            padding: 5px 10px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 5px;
+        }
+
+        .size-comparison .original {
+            color: var(--error-color);
+        }
+
+        .size-comparison .compressed {
+            color: var(--success-color);
+        }
+
+        /* ============================================
+           UPLOAD PROGRESS
+        ============================================ */
+        .upload-progress {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .upload-progress.show {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(224, 224, 224, 0.3);
+            border-radius: 12.5px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(126, 87, 194, 0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 12.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .progress-text {
+            color: var(--light-text);
+        }
+
+        .progress-speed {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* ============================================
+           POST FILE ATTACHMENTS
+        ============================================ */
+        .post-attachment {
+            margin: 15px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .post-attachment-image {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .post-attachment-image:hover {
+            transform: scale(1.02);
+        }
+        
+        /* PDF VIEWER STYLES - Gamit ang iframe at Google Docs Viewer */
+        .post-attachment-pdf {
+            padding: 0;
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        .post-attachment-pdf:hover {
+            background: #e9e9e9;
+        }
+        
+        .pdf-viewer-container {
+            width: 100%;
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .pdf-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            display: block;
+        }
+        
+
+
+        .pdf-canvas-viewer {
+            width: 100%;
+            max-height: 500px;
+            overflow-y: auto;
+            background: #2f2f2f;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .pdf-canvas-viewer canvas {
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .pdf-loading-text {
+            color: white;
+            padding: 35px 10px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .pdf-error-text {
+            color: white;
+            background: rgba(244, 67, 54, 0.85);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .pdf-info-bar {
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+        }
+        
+        .pdf-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        
+        .pdf-info i {
+            font-size: 1.6rem;
+            color: var(--error-color);
+        }
+        
+        .pdf-info-details {
+            flex: 1;
+        }
+        
+        .pdf-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+            word-break: break-all;
+        }
+        
+        .pdf-size {
+            font-size: 0.8rem;
+            color: var(--light-text);
+        }
+        
+        .pdf-fullscreen-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .pdf-fullscreen-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* ============================================
+           STYLE OPTIONS SECTION
+        ============================================ */
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .color-option {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: var(--dark-text);
+            transform: scale(1.1);
+        }
+
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+
+        /* Color presets */
+        .color-purple { background-color: #7e57c2; }
+        .color-blue { background-color: #2196f3; }
+        .color-green { background-color: #4caf50; }
+        .color-red { background-color: #f44336; }
+        .color-orange { background-color: #ff9800; }
+        .color-teal { background-color: #009688; }
+        .color-pink { background-color: #e91e63; }
+        .color-brown { background-color: #795548; }
+        .color-dark { background-color: #2c3e50; }
+        .color-black { background-color: #000000; }
+
+        /* ============================================
+           FONT OPTIONS
+        ============================================ */
+        .font-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .font-option {
+            padding: 12px 15px;
+            border: 2px solid rgba(224, 224, 224, 0.7);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            background: var(--white);
+            text-align: left;
+        }
+
+        .font-option:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .font-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(126, 87, 194, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Font family classes */
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .font-roboto { font-family: 'Roboto', sans-serif; }
+        .font-open-sans { font-family: 'Open Sans', sans-serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .font-lato { font-family: 'Lato', sans-serif; }
+        .font-source-sans { font-family: 'Source Sans Pro', sans-serif; }
+
+        /* ============================================
+           BUTTON STYLES
+        ============================================ */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--gradient-purple);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(126, 87, 194, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(126, 87, 194, 0.1);
+            color: var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(126, 87, 194, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-cancel {
+            background: rgba(100, 100, 100, 0.1);
+            color: var(--dark-text);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(100, 100, 100, 0.2);
+        }
+
+        /* ============================================
+           POSTS DISPLAY SECTION
+        ============================================ */
+        .posts-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .posts-count {
+            font-size: 1.1rem;
+            color: var(--light-text);
+            background: rgba(126, 87, 194, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* ============================================
+           CATEGORY SECTIONS (FOR VIEWERS)
+        ============================================ */
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(126, 87, 194, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-title i {
+            color: var(--primary-color);
+        }
+
+        /* ============================================
+           POSTS GRID
+        ============================================ */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           POST CARD STYLES
+        ============================================ */
+        .post-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(224, 224, 224, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .post-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(126, 87, 194, 0.15);
+            border-color: transparent;
+        }
+
+        .post-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-purple);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .post-card:hover::before {
+            opacity: 1;
+        }
+
+        .post-category {
+            display: inline-block;
+            background: rgba(126, 87, 194, 0.1);
+            color: var(--primary-color);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            align-self: flex-start;
+        }
+
+        .post-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .post-subtitle {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--light-text);
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .post-description {
+            font-size: 1rem;
+            color: var(--dark-text);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .post-description.preview {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            max-height: 4.8em;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(224, 224, 224, 0.5);
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .post-date {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ============================================
+           POST ACTIONS
+        ============================================ */
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .post-card:hover .post-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1.1rem;
+        }
+
+        .edit-btn {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--info-color);
+        }
+
+        .edit-btn:hover {
+            background: rgba(33, 150, 243, 0.2);
+            transform: scale(1.1);
+        }
+
+        .delete-btn {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--error-color);
+        }
+
+        .delete-btn:hover {
+            background: rgba(244, 67, 54, 0.2);
+            transform: scale(1.1);
+        }
+
+        .view-btn {
+            background: rgba(126, 87, 194, 0.1);
+            color: var(--primary-color);
+        }
+
+        .view-btn:hover {
+            background: rgba(126, 87, 194, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           NO POSTS MESSAGE
+        ============================================ */
+        .no-posts {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--light-text);
+            grid-column: 1 / -1;
+        }
+
+        .no-posts i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .no-posts h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--dark-text);
+        }
+
+        /* ============================================
+           POST DETAIL MODAL
+        ============================================ */
+        .post-detail-modal .modal-content {
+            max-width: 1000px;
+            width: 95%;
+            padding: 30px;
+        }
+
+        .post-detail {
+            max-height: 80vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .post-detail::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .post-detail::-webkit-scrollbar-track {
+            background: rgba(126, 87, 194, 0.1);
+            border-radius: 4px;
+        }
+
+        .post-detail::-webkit-scrollbar-thumb {
+            background: rgba(126, 87, 194, 0.3);
+            border-radius: 4px;
+        }
+
+        .post-detail::-webkit-scrollbar-thumb:hover {
+            background: rgba(126, 87, 194, 0.5);
+        }
+
+        .full-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(224, 224, 224, 0.5);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            text-align: left;
+        }
+
+        /* ============================================
+           MODAL STYLES
+        ============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: scaleIn 0.5s ease-out;
+            border: 1px solid rgba(224, 224, 224, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: var(--light-text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: var(--primary-color);
+            background: rgba(126, 87, 194, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* ============================================
+           NOTIFICATION STYLES
+        ============================================ */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 18px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success-color), #2e7d32);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--error-color), #c62828);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, var(--warning-color), #ef6c00);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, var(--info-color), #1565c0);
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+        }
+
+        /* ============================================
+           BACK BUTTON
+        ============================================ */
+        .back-container {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(224, 224, 224, 0.5);
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: var(--gradient-purple);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(126, 87, 194, 0.3);
+            padding-right: 45px;
+        }
+
+        /* ============================================
+           ANIMATIONS
+        ============================================ */
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .page-title {
+                font-size: 2.2rem;
+            }
+            
+            .main-layout {
+                gap: 20px;
+            }
+            
+            .add-post-section {
+                position: static;
+            }
+            
+            .style-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .posts-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .notification {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+            
+            .post-detail-modal .modal-content {
+                padding: 20px;
+            }
+            
+            .pdf-iframe {
+                height: 350px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .modal-content {
+                padding: 25px 20px;
+            }
+            
+            .modal-title {
+                font-size: 1.6rem;
+            }
+            
+            .category-title {
+                font-size: 1.5rem;
+            }
+            
+            .pdf-iframe {
+                height: 250px;
+            }
+            
+    
+
+        .pdf-canvas-viewer {
+            width: 100%;
+            max-height: 500px;
+            overflow-y: auto;
+            background: #2f2f2f;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .pdf-canvas-viewer canvas {
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .pdf-loading-text {
+            color: white;
+            padding: 35px 10px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .pdf-error-text {
+            color: white;
+            background: rgba(244, 67, 54, 0.85);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .pdf-info-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="page-title">
+                <i class="fas fa-chalkboard-teacher"></i> EDUC 322 Posts
+            </h1>
+            <p class="page-subtitle">
+                Mga posts at materyales para sa EDUC 322. Iba't ibang kategorya ng edukasyon at pagtuturo.
+            </p>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Add Post Form Section (For Anna Only) -->
+            <div class="add-post-section" id="addPostSection">
+                <h2 class="section-title">
+                    <i class="fas fa-plus-circle"></i> Add New Post
+                </h2>
+                
+                <form class="post-form" id="postForm">
+                    <input type="hidden" id="postId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postTitle">
+                            <i class="fas fa-heading"></i> Pamagat
+                        </label>
+                        <input type="text" id="postTitle" class="form-input" placeholder="Ilagay ang pamagat ng post" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postSubtitle">
+                            <i class="fas fa-subscript"></i> Subtitle <span style="color: var(--light-text); font-weight: 400; font-size: 0.9rem;">(Optional)</span>
+                        </label>
+                        <input type="text" id="postSubtitle" class="form-input" placeholder="Ilagay ang subtitle (optional)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postDescription">
+                            <i class="fas fa-align-left"></i> Deskripsyon
+                        </label>
+                        <textarea id="postDescription" class="form-textarea" placeholder="Ilagay ang buong deskripsyon ng post" required></textarea>
+                    </div>
+                    
+                    <!-- FILE UPLOAD SECTION -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-paperclip"></i> Mag-attach ng File (Larawan o PDF)
+                        </label>
+                        <div class="file-upload-container" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>I-click o i-drag ang file dito</p>
+                            <small>Awtomatikong upload sa Cloudinary ang larawan o PDF</small>
+                        </div>
+                        <input type="file" id="fileInput" class="file-input" accept=".jpg,.jpeg,.png,.gif,.pdf">
+                        
+                        <div class="compression-indicator" id="compressionIndicator">
+                            <i class="fas fa-compress-alt"></i>
+                            <span>Kino-compress ang larawan...</span>
+                        </div>
+                        
+                        <div class="file-preview" id="filePreview">
+                            <button type="button" class="remove-file" onclick="clearFileSelection()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <div id="previewContent"></div>
+                            <div class="size-comparison" id="sizeComparison"></div>
+                        </div>
+                        
+                        <div class="upload-progress" id="uploadProgress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-info">
+                                <span class="progress-text" id="progressText">0%</span>
+                                <span class="progress-speed" id="progressSpeed">-- KB/s</span>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="fileURL" value="">
+                        <input type="hidden" id="fileName" value="">
+                        <input type="hidden" id="fileType" value="">
+                        <input type="hidden" id="fileSize" value="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postCategory">
+                            <i class="fas fa-tag"></i> Kategorya
+                        </label>
+                        <input type="text" id="postCategory" class="form-input" placeholder="Ilagay ang gusto mong kategorya (hal: Teaching Strategies, Lesson Plans, etc.)" required>
+                        <p style="margin-top: 5px; color: var(--light-text); font-size: 0.9rem;">
+                            <i class="fas fa-info-circle"></i> Pwede kang gumawa ng sarili mong kategorya
+                        </p>
+                    </div>
+                    
+                    <div class="style-options">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-palette"></i> Piliin ang Kulay ng Text
+                            </label>
+                            <div class="color-options">
+                                <div class="color-option color-purple selected" data-color="#7e57c2"></div>
+                                <div class="color-option color-blue" data-color="#2196f3"></div>
+                                <div class="color-option color-green" data-color="#4caf50"></div>
+                                <div class="color-option color-red" data-color="#f44336"></div>
+                                <div class="color-option color-orange" data-color="#ff9800"></div>
+                                <div class="color-option color-teal" data-color="#009688"></div>
+                                <div class="color-option color-pink" data-color="#e91e63"></div>
+                                <div class="color-option color-brown" data-color="#795548"></div>
+                                <div class="color-option color-dark" data-color="#2c3e50"></div>
+                                <div class="color-option color-black" data-color="#000000"></div>
+                            </div>
+                            <input type="hidden" id="textColor" value="#7e57c2">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-font"></i> Piliin ang Font
+                            </label>
+                            <div class="font-options">
+                                <div class="font-option font-poppins selected" data-font="Poppins">Poppins</div>
+                                <div class="font-option font-roboto" data-font="Roboto">Roboto</div>
+                                <div class="font-option font-open-sans" data-font="Open Sans">Open Sans</div>
+                                <div class="font-option font-montserrat" data-font="Montserrat">Montserrat</div>
+                                <div class="font-option font-lato" data-font="Lato">Lato</div>
+                                <div class="font-option font-source-sans" data-font="Source Sans Pro">Source Sans Pro</div>
+                            </div>
+                            <input type="hidden" id="textFont" value="Poppins">
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i> Save Post
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="clearBtn">
+                            <i class="fas fa-eraser"></i> Clear Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Posts Display Section -->
+            <div class="posts-section">
+                <div class="posts-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-list"></i> Mga Posts ayon sa Kategorya
+                    </h2>
+                    <div class="posts-count" id="postsCount">0 Posts</div>
+                </div>
+                
+                <div id="categoriesContainer"></div>
+                <div class="posts-grid" id="postsGrid" style="display: none;">
+                    <div class="no-posts" id="noPosts">
+                        <i class="fas fa-book"></i>
+                        <h3>Walang mga post</h3>
+                        <p>Magsimula sa pamamagitan ng pag-add ng unang post!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="back-container">
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Bumalik sa Portfolio
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+            <h2 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Kumpirmasyon</h2>
+            <p id="deleteMessage" style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 20px;"></p>
+            <div class="modal-actions">
+                <button class="btn btn-danger" onclick="confirmDelete()" style="flex: 1;"><i class="fas fa-trash"></i> Oo, i-delete</button>
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')" style="flex: 1;"><i class="fas fa-times"></i> Huwag</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal post-detail-modal" id="postDetailModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('postDetailModal')">&times;</button>
+            <div class="post-detail" id="postDetailContent"></div>
+        </div>
+    </div>
+    
+    <div class="modal" id="imageZoomModal" onclick="closeModal('imageZoomModal')">
+        <div class="modal-content" style="background: transparent; box-shadow: none; max-width: 90%;">
+            <button class="modal-close" onclick="closeModal('imageZoomModal')" style="color: white;">&times;</button>
+            <img id="zoomedImage" src="" style="width: 100%; max-height: 90vh; object-fit: contain; border-radius: 10px;">
+        </div>
+    </div>
+    
+    <div id="notificationContainer"></div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVW8m5mG8Mp5KTLOjPlCeGZSjJyOVl_Ac",
+            authDomain: "panitikan-dea3f.firebaseapp.com",
+            projectId: "panitikan-dea3f",
+            storageBucket: "panitikan-dea3f.appspot.com",
+            messagingSenderId: "656867521564",
+            appId: "1:656867521564:web:8d60fdba7185012e895bd9",
+            measurementId: "G-077XG3JMDV"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Global variables
+        let currentUser = null;
+        let posts = [];
+        let postToDelete = null;
+        let selectedFile = null;
+        let uploadTask = null;
+        let uploadStartTime = null;
+        let lastBytesTransferred = 0;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async function() {
+            await checkAuthentication();
+            initializeEventListeners();
+            loadPosts();
+        });
+
+        async function checkAuthentication() {
+            return new Promise((resolve) => {
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        currentUser = user;
+                        if (user.email === 'annaglenda@gmail.com') {
+                            document.getElementById('addPostSection').style.display = 'block';
+                        } else {
+                            document.getElementById('addPostSection').style.display = 'none';
+                        }
+                        resolve(true);
+                    } else {
+                        document.getElementById('addPostSection').style.display = 'none';
+                        currentUser = null;
+                        resolve(true);
+                    }
+                });
+            });
+        }
+
+        function initializeEventListeners() {
+            document.getElementById('postForm').addEventListener('submit', handleFormSubmit);
+            document.getElementById('clearBtn').addEventListener('click', clearForm);
+            
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('textColor').value = this.getAttribute('data-color');
+                });
+            });
+            
+            document.querySelectorAll('.font-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.font-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('textFont').value = this.getAttribute('data-font');
+                });
+            });
+            
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+        }
+
+        function validateImageFile(file) {
+            return new Promise((resolve) => {
+                if (!file.type.startsWith('image/')) {
+                    resolve(false);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = () => resolve(true);
+                    img.onerror = () => resolve(false);
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve(false);
+                reader.readAsDataURL(file);
+                setTimeout(() => resolve(false), 5000);
+            });
+        }
+
+        async function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+                showNotification('Hindi supported ang file type. Pumili ng larawan (JPG, PNG, GIF) o PDF.', 'error');
+                document.getElementById('fileInput').value = '';
+                return;
+            }
+            
+            if (file.type.startsWith('image/')) {
+                const isValid = await validateImageFile(file);
+                if (!isValid) {
+                    showNotification('Ang file ay hindi valid na larawan.', 'error');
+                    document.getElementById('fileInput').value = '';
+                    return;
+                }
+            }
+            
+            try {
+                let fileToUpload = file;
+                const indicator = document.getElementById('compressionIndicator');
+                indicator.classList.add('show');
+                
+                if (file.type.startsWith('image/') && file.size > 2 * 1024 * 1024) {
+                    fileToUpload = await compressImage(file);
+                } else if (file.type.startsWith('image/')) {
+                    document.getElementById('sizeComparison').innerHTML = `<span class="original">File size: ${(file.size / (1024 * 1024)).toFixed(2)} MB</span>`;
+                }
+                
+                indicator.classList.remove('show');
+                selectedFile = fileToUpload;
+                
+                const preview = document.getElementById('filePreview');
+                const previewContent = document.getElementById('previewContent');
+                
+                if (fileToUpload.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewContent.innerHTML = `<img src="${e.target.result}" class="preview-image" alt="Preview">`;
+                    };
+                    reader.readAsDataURL(fileToUpload);
+                } else if (fileToUpload.type === 'application/pdf') {
+                    previewContent.innerHTML = `
+                        <div class="preview-pdf">
+                            <i class="fas fa-file-pdf"></i>
+                            <div class="preview-pdf-info">
+                                <div class="preview-pdf-name">${fileToUpload.name}</div>
+                                <div class="preview-pdf-size">${(fileToUpload.size / (1024 * 1024)).toFixed(2)} MB</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                preview.classList.add('show');
+            } catch (error) {
+                showNotification('Error sa pag-process ng file: ' + error.message, 'error');
+                document.getElementById('fileInput').value = '';
+                document.getElementById('compressionIndicator').classList.remove('show');
+            }
+        }
+
+        async function compressImage(file, maxWidth = 1920, maxHeight = 1080, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        let width = img.width, height = img.height;
+                        if (width > height && width > maxWidth) {
+                            height = Math.round(height * (maxWidth / width));
+                            width = maxWidth;
+                        } else if (height > maxHeight) {
+                            width = Math.round(width * (maxHeight / height));
+                            height = maxHeight;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        canvas.toBlob((blob) => {
+                            const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+                            const originalSize = (file.size / (1024 * 1024)).toFixed(2);
+                            const compressedSize = (compressedFile.size / (1024 * 1024)).toFixed(2);
+                            const savings = ((1 - compressedFile.size / file.size) * 100).toFixed(1);
+                            document.getElementById('sizeComparison').innerHTML = `<span class="original">Original: ${originalSize} MB</span> → <span class="compressed">Compressed: ${compressedSize} MB (${savings}% savings)</span>`;
+                            resolve(compressedFile);
+                        }, 'image/jpeg', quality);
+                    };
+                    img.onerror = () => reject(new Error('Failed to load image'));
+                };
+                reader.onerror = () => reject(new Error('Failed to read file'));
+            });
+        }
+
+        function clearFileSelection() {
+            uploadTask = null;
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreview').classList.remove('show');
+            document.getElementById('previewContent').innerHTML = '';
+            document.getElementById('fileURL').value = '';
+            document.getElementById('fileName').value = '';
+            document.getElementById('fileType').value = '';
+            document.getElementById('fileSize').value = '';
+            document.getElementById('sizeComparison').innerHTML = '';
+            document.getElementById('compressionIndicator').classList.remove('show');
+            document.getElementById('uploadProgress').classList.remove('show');
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressText').textContent = '0%';
+            document.getElementById('progressSpeed').textContent = '-- KB/s';
+        }
+
+        // ============================================
+        // CLOUDINARY UPLOAD FUNCTION
+        // Firebase Firestore ang database; Cloudinary ang file storage.
+        // Cloud name: ds0krwpjl
+        // Unsigned upload preset: Panitikan
+        // ============================================
+        async function uploadFile(file) {
+            const progressDiv = document.getElementById('uploadProgress');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const progressSpeed = document.getElementById('progressSpeed');
+
+            progressDiv.classList.add('show');
+            progressFill.style.width = '10%';
+            progressText.textContent = 'Ina-upload...';
+            progressSpeed.textContent = 'Cloudinary';
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', 'Panitikan');
+
+            const response = await fetch(
+                'https://api.cloudinary.com/v1_1/ds0krwpjl/auto/upload',
+                {
+                    method: 'POST',
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                progressDiv.classList.remove('show');
+                throw new Error(data.error?.message || 'Hindi natuloy ang upload sa Cloudinary.');
+            }
+
+            progressFill.style.width = '100%';
+            progressText.textContent = '100%';
+            progressSpeed.textContent = 'Uploaded';
+
+            setTimeout(() => {
+                progressDiv.classList.remove('show');
+                progressFill.style.width = '0%';
+                progressText.textContent = '0%';
+                progressSpeed.textContent = '-- KB/s';
+            }, 700);
+
+            return {
+                url: data.secure_url,
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                cloudinaryPublicId: data.public_id || '',
+                cloudinaryResourceType: data.resource_type || ''
+            };
+        }
+
+        async function handleFormSubmit(e) {
+    e.preventDefault();
+
+    if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+        showNotification('Kailangan mag-login bilang Anna upang mag-add o mag-edit ng post', 'error');
+        return;
+    }
+
+    const postId = document.getElementById('postId').value;
+    const title = document.getElementById('postTitle').value.trim();
+    const subtitle = document.getElementById('postSubtitle').value.trim();
+    const description = document.getElementById('postDescription').value;
+    const category = document.getElementById('postCategory').value.trim();
+    const textColor = document.getElementById('textColor').value;
+    const textFont = document.getElementById('textFont').value;
+
+    if (!title || !description || !category) {
+        showNotification('Pakikumpleto ang Title, Deskripsyon at Kategorya', 'warning');
+        return;
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sine-save...';
+    submitBtn.disabled = true;
+
+    try {
+
+        let postData = {
+            title: title,
+            subtitle: subtitle,
+            description: description,
+            category: category,
+            textColor: textColor,
+            textFont: textFont,
+            userId: currentUser.uid,
+            userEmail: currentUser.email,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        // CREATE POST FIRST
+        let docRef;
+
+        if (postId) {
+
+            docRef = { id: postId };
+
+        } else {
+
+            postData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+
+            docRef = await db.collection('educ_posts').add(postData);
+
+        }
+
+        // UPLOAD FILE AFTER DOCUMENT CREATED
+        if (selectedFile) {
+
+            const fileData = await uploadFile(selectedFile);
+
+            await db.collection('educ_posts').doc(docRef.id).update({
+                fileURL: fileData.url,
+                fileName: fileData.name,
+                fileType: fileData.type,
+                fileSize: fileData.size,
+                cloudinaryPublicId: fileData.cloudinaryPublicId || '',
+                cloudinaryResourceType: fileData.cloudinaryResourceType || ''
+            });
+
+        }
+
+        // UPDATE POST DATA
+        if (postId) {
+
+            await db.collection('educ_posts').doc(postId).update(postData);
+
+            showNotification('Matagumpay na na-update ang post!', 'success');
+
+        } else {
+
+            await db.collection('educ_posts').doc(docRef.id).update(postData);
+
+            showNotification('Matagumpay na na-save ang post!', 'success');
+
+        }
+
+        clearForm();
+        loadPosts();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showNotification(
+            'Error sa pag-save: ' + error.message,
+            'error'
+        );
+
+    } finally {
+
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+
+    }
+}
+
+        function clearForm() {
+            document.getElementById('postForm').reset();
+            document.getElementById('postId').value = '';
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Save Post';
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('.color-option.color-purple').classList.add('selected');
+            document.getElementById('textColor').value = '#7e57c2';
+            document.querySelectorAll('.font-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('.font-option.font-poppins').classList.add('selected');
+            document.getElementById('textFont').value = 'Poppins';
+            clearFileSelection();
+        }
+
+        async function loadPosts() {
+            try {
+                const snapshot = await db.collection('educ_posts').get();
+                posts = [];
+                snapshot.forEach(doc => posts.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('postsCount').textContent = `${posts.length} Posts`;
+                posts.sort((a, b) => {
+                    const timeA = a.createdAt?.toDate?.()?.getTime() || new Date(a.createdAt).getTime() || 0;
+                    const timeB = b.createdAt?.toDate?.()?.getTime() || new Date(b.createdAt).getTime() || 0;
+                    return timeB - timeA;
+                });
+                
+                if (currentUser && currentUser.email === 'annaglenda@gmail.com') {
+                    displayAdminPosts();
+                } else {
+                    displayCategoryView();
+                }
+            } catch (error) {
+                showNotification('Error sa pag-load ng mga post: ' + error.message, 'error');
+            }
+        }
+
+        function displayAdminPosts() {
+            const postsGrid = document.getElementById('postsGrid');
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            categoriesContainer.style.display = 'none';
+            postsGrid.style.display = 'grid';
+            if (posts.length === 0) {
+                postsGrid.innerHTML = `<div class="no-posts"><i class="fas fa-book"></i><h3>Walang mga post</h3><p>Magsimula sa pamamagitan ng pag-add ng unang post!</p></div>`;
+                return;
+            }
+            postsGrid.innerHTML = '';
+            posts.forEach(post => postsGrid.appendChild(createAdminPostCard(post)));
+        }
+
+        function displayCategoryView() {
+            const postsGrid = document.getElementById('postsGrid');
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            postsGrid.style.display = 'none';
+            categoriesContainer.style.display = 'block';
+            categoriesContainer.innerHTML = '';
+            if (posts.length === 0) {
+                categoriesContainer.innerHTML = `<div class="no-posts"><i class="fas fa-book"></i><h3>Walang mga post</h3><p>Walang mga post na available sa ngayon.</p></div>`;
+                return;
+            }
+            const postsByCategory = {};
+            posts.forEach(post => {
+                const cat = post.category || 'Iba Pa';
+                if (!postsByCategory[cat]) postsByCategory[cat] = [];
+                postsByCategory[cat].push(post);
+            });
+            Object.keys(postsByCategory).sort().forEach(category => {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                section.innerHTML = `<h3 class="category-title"><i class="fas fa-folder"></i> ${category}</h3><div class="posts-grid" id="grid-${category.replace(/\s/g, '')}"></div>`;
+                categoriesContainer.appendChild(section);
+                const grid = section.querySelector('.posts-grid');
+                postsByCategory[category].forEach(post => grid.appendChild(createViewerPostCard(post)));
+            });
+        }
+
+        function createAdminPostCard(post) {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.style.color = post.textColor || '#2c3e50';
+            card.style.fontFamily = post.textFont || 'Poppins, sans-serif';
+            let dateString = 'Kamakailan lang';
+            if (post.createdAt?.toDate) dateString = post.createdAt.toDate().toLocaleDateString('tl-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+            else if (post.createdAt) dateString = new Date(post.createdAt).toLocaleDateString('tl-PH');
+            const subtitleHtml = post.subtitle ? `<p class="post-subtitle">${post.subtitle}</p>` : '';
+            const fileHtml = post.fileURL ? createFileAttachmentHTML(post) : '';
+            card.innerHTML = `
+                <div class="post-actions">
+                    <button class="action-btn edit-btn" onclick="editPost('${post.id}')"><i class="fas fa-edit"></i></button>
+                    <button class="action-btn delete-btn" onclick="openDeleteModal('${post.id}')"><i class="fas fa-trash"></i></button>
+                </div>
+                <span class="post-category">${post.category || 'Walang Kategorya'}</span>
+                <h3 class="post-title">${post.title || 'Walang Pamagat'}</h3>
+                ${subtitleHtml}
+                ${fileHtml}
+                <div class="post-description">${post.description || 'Walang Deskripsyon'}</div>
+                <div class="post-meta"><div class="post-date"><i class="far fa-calendar"></i> ${dateString}</div><div class="post-author"><i class="far fa-user"></i> ${post.userEmail?.split('@')[0] || 'Author'}</div></div>
+            `;
+            return card;
+        }
+
+        function createViewerPostCard(post) {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.style.color = post.textColor || '#2c3e50';
+            card.style.fontFamily = post.textFont || 'Poppins, sans-serif';
+            let dateString = 'Kamakailan lang';
+            if (post.createdAt?.toDate) dateString = post.createdAt.toDate().toLocaleDateString('tl-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+            else if (post.createdAt) dateString = new Date(post.createdAt).toLocaleDateString('tl-PH');
+            const subtitleHtml = post.subtitle ? `<p class="post-subtitle">${post.subtitle}</p>` : '';
+            const fileHtml = post.fileURL ? createFileAttachmentHTML(post) : '';
+            const descriptionPreview = post.description ? (post.description.length > 200 ? post.description.substring(0, 200) + '...' : post.description) : 'Walang Deskripsyon';
+            card.innerHTML = `
+                <div class="post-actions"><button class="action-btn view-btn" onclick="viewPostDetail('${post.id}')"><i class="fas fa-eye"></i></button></div>
+                <span class="post-category">${post.category || 'Walang Kategorya'}</span>
+                <h3 class="post-title">${post.title || 'Walang Pamagat'}</h3>
+                ${subtitleHtml}
+                ${fileHtml}
+                <div class="post-description preview">${descriptionPreview}</div>
+                <div class="post-meta"><div class="post-date"><i class="far fa-calendar"></i> ${dateString}</div><div class="post-author"><i class="far fa-user"></i> ${post.userEmail?.split('@')[0] || 'Author'}</div></div>
+            `;
+            return card;
+        }
+
+        // PDF VIEWER - Gamit ang Google Docs Viewer para maiwasan ang CORS
+        function createFileAttachmentHTML(post) {
+            const fileSizeMB = post.fileSize ? (post.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : '';
+            if (post.fileType?.startsWith('image/')) {
+                return `<div class="post-attachment" onclick="zoomImage('${post.fileURL}')"><img src="${post.fileURL}" class="post-attachment-image" alt="${post.fileName || 'Attachment'}"></div>`;
+            } else if (post.fileType === 'application/pdf') {
+                // Gamit ang Google Docs Viewer para maiwasan ang CORS issues
+                const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(post.fileURL)}`;
+                return `
+                    <div class="post-attachment post-attachment-pdf">
+                        <div class="pdf-viewer-container">
+                            <iframe src="${viewerUrl}" class="pdf-iframe" frameborder="0"></iframe>
+                        </div>
+                        <div class="pdf-info-bar">
+                            <div class="pdf-info">
+                                <i class="fas fa-file-pdf"></i>
+                                <div class="pdf-info-details">
+                                    <div class="pdf-name">${post.fileName || 'PDF Document'}</div>
+                                    <div class="pdf-size">${fileSizeMB}</div>
+                                </div>
+                            </div>
+                            <button class="pdf-fullscreen-btn" onclick="openPdfFullscreen('${post.fileURL}')"><i class="fas fa-expand"></i> Palakihin</button>
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+        
+        async function renderPdfToCanvas(pdfUrl, containerId, maxPages = 1) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            try {
+                if (window.pdfjsLib) {
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                }
+
+                const loadingTask = pdfjsLib.getDocument({
+                    url: pdfUrl,
+                    withCredentials: false
+                });
+
+                const pdf = await loadingTask.promise;
+                container.innerHTML = '';
+
+                const pagesToRender = Math.min(pdf.numPages, maxPages);
+
+                for (let pageNumber = 1; pageNumber <= pagesToRender; pageNumber++) {
+                    const page = await pdf.getPage(pageNumber);
+                    const viewport = page.getViewport({ scale: 1.3 });
+
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+
+                    container.appendChild(canvas);
+
+                    await page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    }).promise;
+                }
+
+                if (pdf.numPages > maxPages) {
+                    const moreText = document.createElement('div');
+                    moreText.className = 'pdf-loading-text';
+                    moreText.innerHTML = `Preview lang ang unang ${maxPages} page. I-click ang <strong>Buksan</strong> para makita ang buong PDF.`;
+                    container.appendChild(moreText);
+                }
+
+            } catch (error) {
+                console.error('PDF preview error:', error);
+
+                container.innerHTML = `
+                    <div class="pdf-error-text">
+                        Hindi ma-preview dito ang PDF, pero naka-upload ito. I-click ang <strong>Buksan</strong> para makita ang file.
+                    </div>
+                `;
+            }
+        }
+
+        function openPdfFullscreen(pdfUrl) {
+            window.open(pdfUrl, '_blank');
+        }
+
+        function zoomImage(imageUrl) {
+            document.getElementById('zoomedImage').src = imageUrl;
+            document.getElementById('imageZoomModal').classList.add('active');
+        }
+
+        function viewPostDetail(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            let dateString = 'Kamakailan lang';
+            if (post.createdAt?.toDate) dateString = post.createdAt.toDate().toLocaleDateString('tl-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+            else if (post.createdAt) dateString = new Date(post.createdAt).toLocaleDateString('tl-PH');
+            const subtitleHtml = post.subtitle ? `<p class="post-subtitle" style="font-size: 1.2rem; color: var(--light-text); margin-bottom: 20px; font-style: italic;">${post.subtitle}</p>` : '';
+            let fileHtml = '';
+            if (post.fileURL) {
+                if (post.fileType?.startsWith('image/')) {
+                    fileHtml = `<div class="post-attachment" onclick="zoomImage('${post.fileURL}')"><img src="${post.fileURL}" class="post-attachment-image" alt="${post.fileName || 'Attachment'}"></div>`;
+                } else if (post.fileType === 'application/pdf') {
+                    const viewerId = 'pdf-detail-viewer-' + Math.random().toString(36).substring(2, 11);
+
+                    setTimeout(() => {
+                        renderPdfToCanvas(post.fileURL, viewerId, 3);
+                    }, 100);
+
+                    fileHtml = `
+                        <div class="post-attachment post-attachment-pdf" style="margin-top: 20px;">
+                            <div class="pdf-viewer-container">
+                                <div id="${viewerId}" class="pdf-canvas-viewer" style="max-height: 650px;">
+                                    <div class="pdf-loading-text">
+                                        <i class="fas fa-spinner fa-spin"></i> Nilo-load ang PDF preview...
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pdf-info-bar">
+                                <div class="pdf-info">
+                                    <i class="fas fa-file-pdf"></i>
+                                    <div class="pdf-info-details">
+                                        <div class="pdf-name">${post.fileName || 'PDF Document'}</div>
+                                        <div class="pdf-size">${post.fileSize ? (post.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : ''}</div>
+                                    </div>
+                                </div>
+                                <button class="pdf-fullscreen-btn" onclick="openPdfFullscreen('${post.fileURL}')">
+                                    <i class="fas fa-expand"></i> Buksan
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('postDetailContent').innerHTML = `
+                <div style="color: ${post.textColor || '#2c3e50'}; font-family: ${post.textFont || 'Poppins, sans-serif'}">
+                    <span class="post-category">${post.category || 'Walang Kategorya'}</span>
+                    <h2 class="post-title" style="font-size: 2.2rem; margin-top: 10px;">${post.title || 'Walang Pamagat'}</h2>
+                    ${subtitleHtml}
+                    ${fileHtml}
+                    <div class="post-meta" style="margin-top: 20px; margin-bottom: 30px;">
+                        <div class="post-date"><i class="far fa-calendar"></i> ${dateString}</div>
+                        <div class="post-author"><i class="far fa-user"></i> ${post.userEmail?.split('@')[0] || 'Author'}</div>
+                    </div>
+                    <div class="full-description">${post.description?.replace(/\n/g, '<br>') || 'Walang Deskripsyon'}</div>
+                </div>
+            `;
+            document.getElementById('postDetailModal').classList.add('active');
+        }
+
+        async function editPost(postId) {
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+                showNotification('Kailangan mag-login bilang Anna upang mag-edit ng post', 'error');
+                return;
+            }
+            try {
+                const doc = await db.collection('educ_posts').doc(postId).get();
+                if (doc.exists) {
+                    const post = doc.data();
+                    document.getElementById('postId').value = postId;
+                    document.getElementById('postTitle').value = post.title || '';
+                    document.getElementById('postSubtitle').value = post.subtitle || '';
+                    document.getElementById('postDescription').value = post.description || '';
+                    document.getElementById('postCategory').value = post.category || '';
+                    if (post.fileURL) {
+                        document.getElementById('fileURL').value = post.fileURL || '';
+                        document.getElementById('fileName').value = post.fileName || '';
+                        document.getElementById('fileType').value = post.fileType || '';
+                        document.getElementById('fileSize').value = post.fileSize || '';
+                        const preview = document.getElementById('filePreview');
+                        const previewContent = document.getElementById('previewContent');
+                        if (post.fileType?.startsWith('image/')) {
+                            previewContent.innerHTML = `<img src="${post.fileURL}" class="preview-image" alt="Preview">`;
+                        } else if (post.fileType === 'application/pdf') {
+                            previewContent.innerHTML = `<div class="preview-pdf"><i class="fas fa-file-pdf"></i><div class="preview-pdf-info"><div class="preview-pdf-name">${post.fileName || 'PDF File'}</div><div class="preview-pdf-size">${post.fileSize ? (post.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : ''}</div></div></div>`;
+                        }
+                        preview.classList.add('show');
+                    }
+                    const color = post.textColor || '#7e57c2';
+                    document.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        if (opt.getAttribute('data-color') === color) opt.classList.add('selected');
+                    });
+                    document.getElementById('textColor').value = color;
+                    const font = post.textFont || 'Poppins';
+                    document.querySelectorAll('.font-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        if (opt.getAttribute('data-font') === font) opt.classList.add('selected');
+                    });
+                    document.getElementById('textFont').value = font;
+                    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-sync-alt"></i> Update Post';
+                    document.querySelector('.add-post-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    showNotification('Maaari mo nang i-edit ang post', 'info');
+                }
+            } catch (error) {
+                showNotification('Error sa pag-load ng post para i-edit', 'error');
+            }
+        }
+
+        function openDeleteModal(postId) {
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+                showNotification('Kailangan mag-login bilang Anna upang mag-delete ng post', 'error');
+                return;
+            }
+            postToDelete = postId;
+            const post = posts.find(p => p.id === postId);
+            document.getElementById('deleteMessage').innerHTML = `Sigurado ka bang gusto mong i-delete ang post na "<strong>${post?.title || 'this post'}</strong>"?<br><small style="color: var(--error-color);">Hindi na maibabalik ang post kapag na-delete na.</small>`;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'deleteModal') postToDelete = null;
+        }
+
+        async function confirmDelete() {
+            if (!postToDelete) return;
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') return;
+            try {
+                // Note: Cloudinary files are not deleted here because unsigned client-side delete is not safe.
+                // The Firestore post will be deleted; the uploaded file stays in Cloudinary.
+                await db.collection('educ_posts').doc(postToDelete).delete();
+                showNotification('Matagumpay na na-delete ang post!', 'success');
+                posts = posts.filter(p => p.id !== postToDelete);
+                if (currentUser?.email === 'annaglenda@gmail.com') displayAdminPosts();
+                else displayCategoryView();
+                document.getElementById('postsCount').textContent = `${posts.length} Posts`;
+                closeModal('deleteModal');
+            } catch (error) {
+                showNotification('Error sa pag-delete ng post: ' + error.message, 'error');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            if (type === 'warning') icon = 'fa-exclamation-triangle';
+            notification.innerHTML = `<i class="fas ${icon} notification-icon"></i><span>${message}</span>`;
+            container.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 10);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => { if (notification.parentNode) container.removeChild(notification); }, 400);
+            }, 4000);
+        }
+
+        function goBack() { window.location.href = 'page.html#fil211'; }
+
+        function initializeRealtimeListener() {
+            db.collection('educ_posts').onSnapshot(() => loadPosts(), (error) => console.error("Real-time listener error:", error));
+        }
+        auth.onAuthStateChanged((user) => { if (user) currentUser = user; initializeRealtimeListener(); });
+    </script>
+</body>
+</html>
